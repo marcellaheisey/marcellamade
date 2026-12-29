@@ -24,5 +24,17 @@ function render(){const grid=$('grid');grid.replaceChildren();const visible=data
 function showDetail(a){const d=$('detailcontent');d.replaceChildren();const i=el('img');if(imageSafe(a.image))i.src=a.image;i.alt=a.title;d.append(i,el('h2',null,a.title),el('p','artmeta',[categoryText(a),a.year,a.medium].filter(Boolean).join(' · ')));if(a.description)d.append(boldText(el('p'),a.description));$('detail').showModal()}
 function route(){const hash=location.hash;const page=data.pages.find(p=>hash==='#page-'+p.id);const extra=$('extraPage'),wasPage=!extra.hidden;document.querySelectorAll('main > section:not(#extraPage)').forEach(s=>s.hidden=!!page);extra.hidden=!page;if(page){extra.replaceChildren(el('h2',null,page.title),boldText(el('p'),page.body));if(imageSafe(page.image)){const img=el('img');img.src=page.image;img.alt=page.title;extra.append(img)}window.scrollTo(0,0)}else if(wasPage && hash){requestAnimationFrame(()=>document.getElementById(hash.slice(1))?.scrollIntoView())}}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());window.addEventListener('hashchange',route);
-if(new URLSearchParams(location.search).get('preview')==='1'&&window.parent!==window){window.addEventListener('message',event=>{if(event.source!==window.parent||(location.origin!=='null'&&event.origin!==location.origin)||event.data?.type!=='marcellamade-preview')return;data=event.data.data;apply();if(event.data.section)location.hash=event.data.section});}
+const inPreview=new URLSearchParams(location.search).get('preview')==='1'&&window.parent!==window;
+const parentOrigin=location.origin==='null'?'*':location.origin;
+if(inPreview){window.addEventListener('message',event=>{
+ if(event.source!==window.parent||(location.origin!=='null'&&event.origin!==location.origin)||event.data?.type!=='marcellamade-preview')return;
+ data=event.data.data;apply();
+ if(event.data.section){
+  const hash='#'+event.data.section;
+  if(location.hash!==hash)location.hash=hash;
+  else document.getElementById(event.data.section)?.scrollIntoView({block:'start'});
+ }
+ window.parent.postMessage({type:'marcellamade-applied',sequence:event.data.sequence},parentOrigin);
+});}
 apply();
+if(inPreview)window.parent.postMessage({type:'marcellamade-ready'},parentOrigin);

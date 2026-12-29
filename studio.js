@@ -18,26 +18,48 @@ const categoriesFor=a=>Array.isArray(a.categories)?a.categories:(a.category?[a.c
 function categoryText(a,filters=data.filters){return categoriesFor(a).map(id=>filters.find(f=>f.id===id)?.label).filter(Boolean).join(', ')}
 
 original.aboutImage=typeof original.aboutImage==='string'?original.aboutImage:'';original.aboutImageAlt=typeof original.aboutImageAlt==='string'?original.aboutImageAlt:'';
-let data=copy(original),active='content',db,saveTimer,previewReady=false,editing=null;
+let data=copy(original),active='content',db,saveTimer,previewReady=false,editing=null,previewSequence=0,previewTimer,previewSection,initialized=false;
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('MarcellamadeStudio',1);r.onupgradeneeded=()=>r.result.createObjectStore('drafts');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 function dbGet(){return new Promise((resolve,reject)=>{const r=db.transaction('drafts').objectStore('drafts').get('current');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 function dbPut(value){return new Promise((resolve,reject)=>{const t=db.transaction('drafts','readwrite');t.objectStore('drafts').put(copy(value),'current');t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}
 function update(section){$('saveStatus').textContent='Saving draft…';clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{if(!db)throw Error();await dbPut(data);$('saveStatus').textContent='Draft saved on this device'}catch{$('saveStatus').textContent='Draft not saved — download your data'}},220);preview(section)}
-function preview(section){if(!previewReady)return;const target=location.origin==='null'?'*':location.origin;$('preview').contentWindow.postMessage({type:'marcellamade-preview',data:copy(data),section},target)}
-$('preview').addEventListener('load',()=>{previewReady=true;preview()});
+const previewOrigin=location.origin==='null'?'*':location.origin;
+const previewFrame=$('preview');
+function preview(section){
+ if(section)previewSection=section;
+ if(!initialized||!previewReady)return;
+ const sequence=++previewSequence;
+ $('previewStatus').textContent='Updating…';
+ clearTimeout(previewTimer);
+ previewFrame.contentWindow.postMessage({type:'marcellamade-preview',data:copy(data),section:previewSection,sequence},previewOrigin);
+ previewTimer=setTimeout(()=>{if(sequence===previewSequence)$('previewStatus').textContent='Preview not responding — click Refresh';},1600);
+}
+window.addEventListener('message',event=>{
+ if(event.source!==previewFrame.contentWindow||(location.origin!=='null'&&event.origin!==location.origin))return;
+ if(event.data?.type==='marcellamade-ready'){previewReady=true;preview();}
+ if(event.data?.type==='marcellamade-applied'&&event.data.sequence===previewSequence){
+  clearTimeout(previewTimer);previewSection=undefined;$('previewStatus').textContent='Up to date';
+ }
+});
+previewFrame.addEventListener('load',()=>{previewReady=true;preview()});
+$('refreshPreview').onclick=()=>{
+ clearTimeout(previewTimer);previewReady=false;$('previewStatus').textContent='Refreshing…';
+ const url=new URL('index.html',location.href);url.searchParams.set('preview','1');url.searchParams.set('v','20261229-2');url.searchParams.set('reload',Date.now());previewFrame.src=url.href;
+};
 function fill(){document.querySelectorAll('[data-field]').forEach(n=>n.value=data[n.dataset.field]??'');document.querySelectorAll('[data-theme]').forEach(n=>n.value=data.theme[n.dataset.theme]);refreshColors();refreshTypography();refreshAboutPhoto();renderFilterEditor();renderList('artworks');renderList('pages');preview()}
 document.querySelectorAll('[data-field]').forEach(n=>n.addEventListener('input',()=>{data[n.dataset.field]=n.value;const field=n.dataset.field;update(['bio','aboutTitle','aboutImageAlt'].includes(field)?'about':['contactTitle','contactText','instagram'].includes(field)?'contact':['galleryTitle','allFilterLabel'].includes(field)?'work':'home')}));
 document.querySelectorAll('[data-theme]').forEach(n=>n.addEventListener('change',()=>{data.theme[n.dataset.theme]=n.value;update()}));
 const colorGroups=[
 ['colors',{paper:'Background',ink:'Body text',green:'Headings & buttons',accent:'Accent'}],
 ['wordmarkColors',{wordmarkBase:'Marcellamade',wordmarkAccent:'Accent letters'}],
-['sectionColors',{headerBg:'Header & navigation',introBg:'Homepage / hero',galleryBg:'Artwork gallery',aboutBg:'About the artist',contactBg:'Contact',footerBg:'Footer',pageBg:'Additional pages'}]
+['bannerColors',{headerBg:'Top banner / navigation',introBg:'Large homepage banner'}],
+['sectionColors',{galleryBg:'Artwork gallery',aboutBg:'About the artist',contactBg:'Contact',footerBg:'Footer',pageBg:'Additional pages'}]
 ];
 const inheritedColor=k=>k==='wordmarkBase'?data.theme.green:k==='wordmarkAccent'?data.theme.accent:data.theme.paper;
 function refreshColors(){document.querySelectorAll('[data-color]').forEach(i=>{const k=i.dataset.color;i.value=data.theme[k]||inheritedColor(k)});document.querySelectorAll('[data-color-reset]').forEach(b=>{const k=b.dataset.colorReset;b.disabled=!data.theme[k];b.textContent=data.theme[k]?'Use global':'Using global'})}
-for(const [group,entries] of colorGroups)for(const [k,label] of Object.entries(entries)){const row=make('div','colorrow'),l=make('label',null,label),controls=make('div','color-controls'),i=make('input');i.type='color';i.id='color-'+k;l.htmlFor=i.id;i.dataset.color=k;i.value=data.theme[k]||inheritedColor(k);i.setAttribute('aria-label',label+' color');i.oninput=()=>{data.theme[k]=i.value;refreshColors();update(sectionForColor(k))};controls.append(i);if(group!=='colors'){const reset=make('button','color-reset','Use global');reset.type='button';reset.dataset.colorReset=k;reset.onclick=()=>{data.theme[k]='';refreshColors();update(sectionForColor(k))};controls.append(reset)}row.append(l,controls);$(group).append(row)}
+for(const [group,entries] of colorGroups)for(const [k,label] of Object.entries(entries)){const row=make('div','colorrow'),l=make('label',null,label),controls=make('div','color-controls'),i=make('input');i.type='color';i.id='color-'+k;l.htmlFor=i.id;i.dataset.color=k;i.value=data.theme[k]||inheritedColor(k);i.setAttribute('aria-label',label+' color');i.oninput=i.onchange=()=>{data.theme[k]=i.value;refreshColors();update(sectionForColor(k))};controls.append(i);if(group!=='colors'){const reset=make('button','color-reset','Use global');reset.type='button';reset.dataset.colorReset=k;reset.onclick=()=>{data.theme[k]='';refreshColors();update(sectionForColor(k))};controls.append(reset)}row.append(l,controls);$(group).append(row)}
 function refreshTypography(){document.querySelectorAll('[data-type-number]').forEach(n=>{n.value=data.theme[n.dataset.typeNumber]??numericDefaults[n.dataset.typeNumber];n.parentElement.querySelector('output').textContent=n.value+(n.dataset.unit||'')});document.querySelectorAll('[data-type-weight]').forEach(n=>n.value=data.theme[n.dataset.typeWeight]||'')}
 for(const [group,controls,unit] of [['fontSizes',sizeControls,'%'],['lineWeights',lineControls,'px']])for(const [key,label,min,max,def,section] of controls){const row=make('div','typography-row'),top=make('div','slider-heading'),lab=make('label',null,label),input=make('input'),output=make('output');input.type='range';input.min=min;input.max=max;input.step=1;input.id='type-'+key;input.dataset.typeNumber=key;input.dataset.unit=unit;input.value=data.theme[key]??def;lab.htmlFor=input.id;output.textContent=input.value+unit;top.append(lab,output);row.append(top,input);input.oninput=()=>{data.theme[key]=Number(input.value);output.textContent=input.value+unit;update(section||undefined)};$(group).append(row)}
 for(const [key,label,section] of weightControls){const row=make('label',null,label),sel=make('select');sel.dataset.typeWeight=key;for(const [v,t] of [['','Original'],['400','Regular'],['500','Medium'],['600','Semibold'],['700','Bold'],['800','Extra bold']]){const o=make('option',null,t);o.value=v;sel.append(o)}sel.value=data.theme[key]||'';sel.onchange=()=>{data.theme[key]=sel.value;update(section)};row.append(sel);$('fontWeights').append(row)}
@@ -70,4 +92,4 @@ function valid(value){if(!value||value.version!==1||!Array.isArray(value.artwork
 $('export').onclick=()=>{const content='window.MARCELLAMADE_DATA = '+JSON.stringify(data,null,2).replace(/</g,'\\u003c')+';\n';const blob=new Blob([content],{type:'text/javascript'});if(blob.size>24*1024*1024){$('publishStatus').textContent='This file may exceed GitHub’s browser upload limit. Reduce artwork images or use Git to upload.'}else $('publishStatus').textContent='Downloaded. Replace site-data.js in your GitHub repository to publish.';const url=URL.createObjectURL(blob),a=make('a');a.href=url;a.download='site-data.js';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)};
 $('import').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const text=await file.text();const raw=text.trim().replace(/^window\.MARCELLAMADE_DATA\s*=\s*/,'').replace(/;\s*$/,'');const next=valid(JSON.parse(raw));if(!confirm('Replace your current draft with the imported data?'))return;data=next;fill();update();$('publishStatus').textContent='Imported website data.'}catch(err){$('publishStatus').textContent=err.message}finally{e.target.value=''}};
 $('reset').onclick=()=>{if(!confirm('Discard your current draft and restore the data that came with the website?'))return;data=copy(original);fill();update();$('publishStatus').textContent='Restored published data.'};
-(async()=>{try{db=await openDB();const draft=await dbGet();if(draft)data=valid(draft);else{try{const old=JSON.parse(localStorage.getItem('marcellamade-preview-v1')||'[]');if(Array.isArray(old)&&old.length){data.artworks=valid({...original,artworks:old}).artworks;await dbPut(data)}}catch{}}$('saveStatus').textContent='Draft saved on this device'}catch{$('saveStatus').textContent='Local draft storage unavailable — download your edits'}fill();previewReady=true;preview()})();
+(async()=>{try{db=await openDB();const draft=await dbGet();if(draft)data=valid(draft);else{try{const old=JSON.parse(localStorage.getItem('marcellamade-preview-v1')||'[]');if(Array.isArray(old)&&old.length){data.artworks=valid({...original,artworks:old}).artworks;await dbPut(data)}}catch{}}$('saveStatus').textContent='Draft saved on this device'}catch{$('saveStatus').textContent='Local draft storage unavailable — download your edits'}initialized=true;fill();previewReady=true;preview()})();

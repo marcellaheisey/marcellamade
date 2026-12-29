@@ -6,3 +6,5 @@
 
 
 .typography-row{margin:0 0 15px}.slider-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}.slider-heading label{margin:0}.slider-heading output{color:var(--green);font-variant-numeric:tabular-nums;font-size:13px}.typography-row input[type=range]{width:100%;padding:0;accent-color:var(--green);margin-top:7px}.bold-format{justify-self:start;background:#f6f6f2;font-size:13px;font-weight:700;padding:6px 10px}.filter-edit{padding:10px 0;border-bottom:1px solid var(--border)}.filter-edit input{width:100%}.new-filter{display:flex;gap:7px;margin-top:14px}.new-filter input{flex:1;min-width:0}.new-filter button{white-space:nowrap}.category-checks{margin:0 0 16px;border:1px solid var(--border);border-radius:5px;padding:10px}.category-checks legend{font-size:14px;font-weight:600}.category-checks label.category-check{display:flex;align-items:center;gap:8px;margin:5px 0;font-weight:normal}.category-checks input[type=checkbox]{width:auto;accent-color:var(--green)}
+
+.preview-status{display:grid;gap:2px}.preview-status small{font-size:11px;font-weight:400;color:#62695f}.preview-controls{flex-wrap:wrap;justify-content:flex-end}
