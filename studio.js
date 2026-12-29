@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id), copy=x=>JSON.parse(JSON.stringify(x)), original=copy(window.MARCELLAMADE_DATA);
-const optionalColors={wordmarkBase:'',wordmarkAccent:'',headerBg:'',introBg:'',galleryBg:'',aboutBg:'#e6e8df',contactBg:'',footerBg:'',pageBg:''};
+const optionalColors={wordmarkBase:'',wordmarkAccent:'',headerBg:'',headerText:'',introBg:'',heroText:'',galleryBg:'',aboutBg:'#e6e8df',contactBg:'',footerBg:'',pageBg:''};
 const defaultFilters=[{id:'Painting',label:'Paintings'},{id:'Mixed media',label:'Mixed media'}];
 const sizeControls=[
 ['heroScale','Large homepage wordmark',60,140,100,'home'],['brandScale','Header & footer wordmark',70,150,100,'home'],
@@ -46,7 +46,7 @@ window.addEventListener('message',event=>{
 previewFrame.addEventListener('load',()=>{previewReady=true;preview()});
 $('refreshPreview').onclick=()=>{
  clearTimeout(previewTimer);previewReady=false;$('previewStatus').textContent='Refreshing…';
- const url=new URL('index.html',location.href);url.searchParams.set('preview','1');url.searchParams.set('v','20261229-2');url.searchParams.set('reload',Date.now());previewFrame.src=url.href;
+ const url=new URL('index.html',location.href);url.searchParams.set('preview','1');url.searchParams.set('v','20261229-3');url.searchParams.set('reload',Date.now());previewFrame.src=url.href;
 };
 function fill(){document.querySelectorAll('[data-field]').forEach(n=>n.value=data[n.dataset.field]??'');document.querySelectorAll('[data-theme]').forEach(n=>n.value=data.theme[n.dataset.theme]);refreshColors();refreshTypography();refreshAboutPhoto();renderFilterEditor();renderList('artworks');renderList('pages');preview()}
 document.querySelectorAll('[data-field]').forEach(n=>n.addEventListener('input',()=>{data[n.dataset.field]=n.value;const field=n.dataset.field;update(['bio','aboutTitle','aboutImageAlt'].includes(field)?'about':['contactTitle','contactText','instagram'].includes(field)?'contact':['galleryTitle','allFilterLabel'].includes(field)?'work':'home')}));
@@ -54,10 +54,10 @@ document.querySelectorAll('[data-theme]').forEach(n=>n.addEventListener('change'
 const colorGroups=[
 ['colors',{paper:'Background',ink:'Body text',green:'Headings & buttons',accent:'Accent'}],
 ['wordmarkColors',{wordmarkBase:'Marcellamade',wordmarkAccent:'Accent letters'}],
-['bannerColors',{headerBg:'Top banner / navigation',introBg:'Large homepage banner'}],
+['bannerColors',{headerBg:'Top banner background',headerText:'Top banner links',introBg:'Homepage banner background',heroText:'Homepage banner text'}],
 ['sectionColors',{galleryBg:'Artwork gallery',aboutBg:'About the artist',contactBg:'Contact',footerBg:'Footer',pageBg:'Additional pages'}]
 ];
-const inheritedColor=k=>k==='wordmarkBase'?data.theme.green:k==='wordmarkAccent'?data.theme.accent:data.theme.paper;
+const inheritedColor=k=>k==='wordmarkBase'?data.theme.green:k==='wordmarkAccent'?data.theme.accent:['headerText','heroText'].includes(k)?data.theme.ink:data.theme.paper;
 function refreshColors(){document.querySelectorAll('[data-color]').forEach(i=>{const k=i.dataset.color;i.value=data.theme[k]||inheritedColor(k)});document.querySelectorAll('[data-color-reset]').forEach(b=>{const k=b.dataset.colorReset;b.disabled=!data.theme[k];b.textContent=data.theme[k]?'Use global':'Using global'})}
 for(const [group,entries] of colorGroups)for(const [k,label] of Object.entries(entries)){const row=make('div','colorrow'),l=make('label',null,label),controls=make('div','color-controls'),i=make('input');i.type='color';i.id='color-'+k;l.htmlFor=i.id;i.dataset.color=k;i.value=data.theme[k]||inheritedColor(k);i.setAttribute('aria-label',label+' color');i.oninput=i.onchange=()=>{data.theme[k]=i.value;refreshColors();update(sectionForColor(k))};controls.append(i);if(group!=='colors'){const reset=make('button','color-reset','Use global');reset.type='button';reset.dataset.colorReset=k;reset.onclick=()=>{data.theme[k]='';refreshColors();update(sectionForColor(k))};controls.append(reset)}row.append(l,controls);$(group).append(row)}
 function refreshTypography(){document.querySelectorAll('[data-type-number]').forEach(n=>{n.value=data.theme[n.dataset.typeNumber]??numericDefaults[n.dataset.typeNumber];n.parentElement.querySelector('output').textContent=n.value+(n.dataset.unit||'')});document.querySelectorAll('[data-type-weight]').forEach(n=>n.value=data.theme[n.dataset.typeWeight]||'')}
@@ -71,7 +71,7 @@ function moveFilter(i,delta){const arr=data.filters;[arr[i],arr[i+delta]]=[arr[i
 function removeFilter(i){const f=data.filters[i];if(!confirm('Remove the filter "'+f.label+'"? Artwork will remain in your gallery.'))return;data.filters.splice(i,1);for(const a of data.artworks){a.categories=categoriesFor(a).filter(id=>id!==f.id);a.category=a.categories[0]||''}renderFilterEditor();renderList('artworks');update('work')}
 $('addFilter').onclick=()=>{const input=$('newFilterName'),name=input.value.trim();if(!name)return;data.filters.push({id:uid(),label:name});input.value='';renderFilterEditor();update('work')};
 $('newFilterName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('addFilter').click()}});
-function sectionForColor(k){return {headerBg:'home',introBg:'home',galleryBg:'work',aboutBg:'about',contactBg:'contact',footerBg:'contact',wordmarkBase:'home',wordmarkAccent:'home'}[k]}
+function sectionForColor(k){return {headerBg:'top',headerText:'top',introBg:'home',heroText:'home',galleryBg:'work',aboutBg:'about',contactBg:'contact',footerBg:'contact',wordmarkBase:'home',wordmarkAccent:'home'}[k]}
 $('resetTheme').onclick=()=>{data.theme=copy(original.theme);fill();update()};
 function tab(name){active=name;document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('selected',b.dataset.tab===name);b.setAttribute('aria-selected',String(b.dataset.tab===name))});document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==name);if(name==='artwork')preview('work');else if(name==='content'||name==='design')preview('home');}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));$('publishTop').onclick=()=>tab('publish');

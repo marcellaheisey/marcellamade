@@ -22,3 +22,10 @@ nav{font-size:calc(15px * var(--nav-scale,1))}.filter{font-size:calc(14px * var(
 .arttitle{font-size:calc(22px * var(--art-scale,1))}.artmeta{font-size:calc(14px * var(--art-scale,1))}
 strong{font-weight:700}
 @media(max-width:760px){.brand{font-size:calc(23px * var(--brand-scale,1))}.intro h1{font-size:calc(13.2vw * var(--hero-scale,1))}.intro-bottom p{font-size:calc(15px * var(--body-scale,1))}.arttitle{font-size:calc(19px * var(--art-scale,1))}.about p{font-size:calc(17px * var(--body-scale,1))}}@media(max-width:380px){.intro h1{font-size:calc(12.9vw * var(--hero-scale,1))}}
+
+/* Independent banner text overrides. Brand colors remain shared only with the wordmark. */
+.top nav,.top .social{color:var(--header-text,var(--ink))}
+.top nav a:hover,.top .social:hover{color:var(--header-text,var(--accent))}
+.intro-bottom{color:var(--hero-text,var(--ink))}
+.intro-top{color:var(--hero-text,#555b4c)}
+.intro .down span{color:var(--hero-text,var(--accent))}
