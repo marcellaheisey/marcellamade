@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Marcellamade — the artwork of Marcella Heisey. Paintings and mixed media."><title>Marcellamade | Marcella Heisey</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="top"><a class="brand" href="#home">marcellamade<span>.</span></a><nav aria-label="Main navigation"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav><a class="social" href="https://www.instagram.com/marcellamade_/" target="_blank" rel="noopener noreferrer">Instagram <span>↗</span></a></header>
+<main id="home">
+<section class="intro">
+<div class="intro-top"><span>Marcella Heisey</span><span>Paintings & mixed media</span></div>
+<h1>marcella<span>made.</span></h1>
+<div class="intro-bottom"><p>Art by Marcella Heisey.<br>Paint, places, and the things we carry.</p><a class="down" href="#work">Explore the work <span>↓</span></a></div>
+</section>
+<section class="gallery" id="work">
+<div class="sectionhead"><h2>Selected work</h2><button id="add" class="outline">+ Add artwork</button></div>
+<div class="filters" role="group" aria-label="Filter artwork"><button class="filter active" data-filter="All" aria-pressed="true">All</button><button class="filter" data-filter="Painting" aria-pressed="false">Paintings</button><button class="filter" data-filter="Mixed media" aria-pressed="false">Mixed media</button></div>
+<div id="grid" class="grid"></div>
+<div class="draft" id="draft"><span>Portfolio preview</span> Add a few images to try out the gallery. Preview artwork is stored on this device only.</div>
+</section>
+<section class="about" id="about"><div class="about-kicker">About the artist</div><div><h2>Hi, I'm<br><i>Marcella.</i></h2><p>I'm an artist working primarily in painting, with a love for mixed media. Marcellamade is a place to share my work, explore new ideas, and document my creative practice.</p><a class="textlink" href="https://www.instagram.com/marcellamade_/" target="_blank" rel="noopener noreferrer">Follow my work on Instagram</a></div></section>
+<section class="contact" id="contact"><div><h2>Let's connect.</h2><p>For artwork inquiries, commissions, or just to say hello.</p></div><a class="solid" href="https://www.instagram.com/marcellamade_/" target="_blank" rel="noopener noreferrer">Message me on Instagram</a></section>
+</main>
+<footer><a class="brand" href="#home">marcellamade<span>.</span></a><span>© Marcella Heisey</span><a href="#home">Back to top ↑</a></footer>
+<dialog id="editor"><form id="form"><div class="dialoghead"><h2>Add artwork</h2><button type="button" class="close" data-close="editor" aria-label="Close">×</button></div><label>Image<input type="file" id="photo" accept="image/*" required></label><label>Title<input id="title" required placeholder="Artwork title" maxlength="150"></label><div class="formrow"><label>Category<select id="category"><option>Painting</option><option>Mixed media</option></select></label><label>Year<input id="year" placeholder="2026" maxlength="20"></label></div><label>Medium / size<input id="medium" placeholder="Acrylic on canvas, 12 × 16 in." maxlength="200"></label><label>Description<textarea id="description" rows="3" placeholder="A little about this piece..." maxlength="2000"></textarea></label><p class="small" id="error" role="alert"></p><button class="solid" type="submit">Add to preview</button><p class="small">This is a local preview. To make your artwork part of the published site, share the files with ChatGPT.</p></form></dialog>
+<dialog id="detail"><button type="button" class="close detailclose" data-close="detail" aria-label="Close">×</button><div id="detailcontent"></div></dialog>
+<script src="app.js"></script></body></html>
