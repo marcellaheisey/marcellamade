@@ -19,3 +19,8 @@
 .collection-palette .colorrow input,.page-palette .colorrow input{flex-shrink:0}
 .mat-preview.natural{height:auto;max-height:300px;padding:0;background:transparent}
 .mat-preview.natural img{width:auto;max-width:100%;height:auto;max-height:290px}
+
+.history-controls{display:flex;gap:5px;align-items:center}
+.history-controls button{padding:7px 10px;white-space:nowrap;font-size:13px}
+.history-controls button:disabled{opacity:.42;cursor:default;background:transparent}
+@media(max-width:800px){.history-controls button{padding:6px 8px;font-size:12px}.toolbar .actions{flex-wrap:wrap;gap:8px;justify-content:flex-end}}
