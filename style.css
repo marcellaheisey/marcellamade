@@ -29,3 +29,12 @@ strong{font-weight:700}
 .intro-bottom{color:var(--hero-text,var(--ink))}
 .intro-top{color:var(--hero-text,#555b4c)}
 .intro .down span{color:var(--hero-text,var(--accent))}
+
+/* Gallery sort and series controls follow the site's colors and typography. */
+.sectionhead{flex-wrap:wrap;align-items:flex-end}
+.gallery-controls{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.gallery-controls label{font-size:calc(14px * var(--filter-scale,1));font-weight:var(--filter-weight,400);color:var(--ink)}
+.gallery-controls select{font-size:inherit;font-weight:inherit;appearance:none;min-width:140px;width:auto;border:1px solid var(--ink);background:transparent;color:var(--ink);padding:8px 30px 8px 10px;border-radius:0;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 13px) 50%,calc(100% - 8px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.gallery-controls select option{color:var(--ink);background:var(--gallery-bg,var(--paper))}
+.gallery-controls label[hidden]{display:none!important}
+@media(max-width:760px){.gallery-controls{width:100%;gap:10px}.gallery-controls label{flex:1 1 120px;min-width:0}.gallery-controls select{width:100%;min-width:0}}

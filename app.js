@@ -1,12 +1,35 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const el=(tag,cls,content)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(content!==undefined)node.textContent=content;return node};
-let data=window.MARCELLAMADE_DATA,filter=null;
+let data=window.MARCELLAMADE_DATA,filter=null,seriesFilter="",gallerySort="manual";
 const fonts={Georgia:'Georgia, serif','Times New Roman':'"Times New Roman", serif',Palatino:'Palatino, "Palatino Linotype", serif',Garamond:'Garamond, Georgia, serif',Arial:'Arial, sans-serif',Verdana:'Verdana, sans-serif',Trebuchet:'"Trebuchet MS", sans-serif',Courier:'"Courier New", monospace'};
 const defaultFilters=[{id:'Painting',label:'Paintings'},{id:'Mixed media',label:'Mixed media'}];
 function filtersFor(){return Array.isArray(data.filters)?data.filters:defaultFilters}
 function categoriesFor(a){return Array.isArray(a.categories)?a.categories:(a.category?[a.category]:[])}
 function categoryText(a){return categoriesFor(a).map(id=>filtersFor().find(f=>f.id===id)?.label).filter(Boolean).join(', ')}
+function seriesName(a){return typeof a.series==='string'?a.series.trim():''}
+function seriesKey(a){return seriesName(a).toLocaleLowerCase()}
+function matColor(a){return /^#[0-9a-f]{6}$/i.test(a.matColor)?a.matColor:({1:'#d9ddd0',2:'#e8d9ce'}[data.artworks.indexOf(a)]||'#e3dfd3')}
+const collator=new Intl.Collator(undefined,{sensitivity:'base',numeric:true});
+function renderGalleryControls(){
+ const list=new Map();for(const a of data.artworks){const key=seriesKey(a);if(key&&!list.has(key))list.set(key,seriesName(a))}
+ if(seriesFilter&&!list.has(seriesFilter))seriesFilter='';
+ const select=$('seriesFilter');select.replaceChildren();
+ const all=el('option',null,'All series');all.value='';select.append(all);
+ for(const [key,name] of [...list].sort((a,b)=>collator.compare(a[1],b[1]))){const o=el('option',null,name);o.value=key;select.append(o)}
+ select.value=seriesFilter;$('seriesControl').hidden=!list.size;$('gallerySort').value=gallerySort;
+}
+function sortArtwork(items){
+ const year=a=>{const m=String(a.year||'').match(/\b\d{4}\b/);return m?Number(m[0]):null};
+ const title=(a,b)=>collator.compare(a.title,b.title);
+ if(gallerySort==='title-asc')return items.sort(title);
+ if(gallerySort==='title-desc')return items.sort((a,b)=>title(b,a));
+ if(gallerySort==='series')return items.sort((a,b)=>!seriesKey(a)&&!seriesKey(b)?title(a,b):!seriesKey(a)?1:!seriesKey(b)?-1:collator.compare(seriesName(a),seriesName(b))||title(a,b));
+ if(gallerySort==='year-desc'||gallerySort==='year-asc')return items.sort((a,b)=>{const x=year(a),y=year(b);return x===null&&y===null?title(a,b):x===null?1:y===null?-1:(gallerySort==='year-desc'?y-x:x-y)||title(a,b)});
+ return items;
+}
+$('seriesFilter').onchange=e=>{seriesFilter=e.target.value;render()};
+$('gallerySort').onchange=e=>{gallerySort=e.target.value;render()};
 function boldText(node,value){node.replaceChildren();const text=String(value??'');let pos=0;for(const m of text.matchAll(/\*\*([^*]+?)\*\*/g)){node.append(document.createTextNode(text.slice(pos,m.index)),el('strong',null,m[1]));pos=m.index+m[0].length}node.append(document.createTextNode(text.slice(pos)));return node}
 function renderFilters(){const bar=document.querySelector('.filters');const categories=filtersFor();if(filter!==null&&!categories.some(f=>f.id===filter))filter=null;bar.replaceChildren();for(const f of [{id:null,label:data.allFilterLabel||'All'},...categories]){const b=el('button','filter'+(f.id===filter?' active':''),f.label);b.type='button';b.setAttribute('aria-pressed',String(f.id===filter));b.onclick=()=>{filter=f.id;renderFilters();render()};bar.append(b)}}
 function imageSafe(src){return typeof src==='string'&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(src)}
@@ -19,9 +42,9 @@ $('contactTitle').textContent=data.contactTitle;boldText($('contactText'),data.c
 let url='';try{const u=new URL(data.instagram);if(u.protocol==='https:'&&['www.instagram.com','instagram.com'].includes(u.hostname))url=u.href}catch{}
 document.querySelectorAll('a[href*="instagram.com"], a[data-social]').forEach(a=>{a.dataset.social='1';a.hidden=!url;if(url)a.href=url});
 $('nav').replaceChildren();for(const [label,href] of [['Work','#work'],['About','#about'],...data.pages.map(p=>[p.title,'#page-'+p.id]),['Contact','#contact']]){const a=el('a',null,label);a.href=href;$('nav').append(a)}
-renderFilters();render();route()}
-function render(){const grid=$('grid');grid.replaceChildren();const visible=data.artworks.filter(a=>filter===null||categoriesFor(a).includes(filter));visible.forEach(a=>{const tile=el('article','tile'),art=el('button','art');art.type='button';art.setAttribute('aria-label','View '+a.title);const i=el('img');if(imageSafe(a.image))i.src=a.image;i.alt=a.title;art.append(i);art.addEventListener('click',()=>showDetail(a));tile.append(art);const info=el('div');info.append(el('h3','arttitle',a.title),el('p','artmeta',[categoryText(a),a.year].filter(Boolean).join(' · ')));tile.append(info);grid.append(tile)});if(!visible.length){const msg=el('p','empty',data.artworks.length?'No artwork in this category yet.':'New work coming soon.');grid.append(msg)}}
-function showDetail(a){const d=$('detailcontent');d.replaceChildren();const i=el('img');if(imageSafe(a.image))i.src=a.image;i.alt=a.title;d.append(i,el('h2',null,a.title),el('p','artmeta',[categoryText(a),a.year,a.medium].filter(Boolean).join(' · ')));if(a.description)d.append(boldText(el('p'),a.description));$('detail').showModal()}
+renderFilters();renderGalleryControls();render();route()}
+function render(){const grid=$('grid');grid.replaceChildren();const visible=sortArtwork(data.artworks.filter(a=>(filter===null||categoriesFor(a).includes(filter))&&(!seriesFilter||seriesKey(a)===seriesFilter)));visible.forEach(a=>{const tile=el('article','tile'),art=el('button','art');art.type='button';art.style.backgroundColor=matColor(a);art.setAttribute('aria-label','View '+a.title);const i=el('img');if(imageSafe(a.image))i.src=a.image;i.alt=a.title;art.append(i);art.addEventListener('click',()=>showDetail(a));tile.append(art);const info=el('div');info.append(el('h3','arttitle',a.title),el('p','artmeta',[categoryText(a),a.year,seriesName(a)].filter(Boolean).join(' · ')));tile.append(info);grid.append(tile)});if(!visible.length){const msg=el('p','empty',data.artworks.length?'No artwork matches these filters.':'New work coming soon.');grid.append(msg)}}
+function showDetail(a){const d=$('detailcontent');d.replaceChildren();const i=el('img');if(imageSafe(a.image))i.src=a.image;i.alt=a.title;i.style.backgroundColor=matColor(a);d.append(i,el('h2',null,a.title),el('p','artmeta',[categoryText(a),a.year,seriesName(a),a.medium].filter(Boolean).join(' · ')));if(a.description)d.append(boldText(el('p'),a.description));$('detail').showModal()}
 function route(){const hash=location.hash;const page=data.pages.find(p=>hash==='#page-'+p.id);const extra=$('extraPage'),wasPage=!extra.hidden;document.querySelectorAll('main > section:not(#extraPage)').forEach(s=>s.hidden=!!page);extra.hidden=!page;if(page){extra.replaceChildren(el('h2',null,page.title),boldText(el('p'),page.body));if(imageSafe(page.image)){const img=el('img');img.src=page.image;img.alt=page.title;extra.append(img)}window.scrollTo(0,0)}else if(wasPage && hash){requestAnimationFrame(()=>document.getElementById(hash.slice(1))?.scrollIntoView())}}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());window.addEventListener('hashchange',route);
 const inPreview=new URLSearchParams(location.search).get('preview')==='1'&&window.parent!==window;
