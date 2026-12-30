@@ -55,3 +55,41 @@ strong{font-weight:700}
 .archive-pagination{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:35px}.archive-pagination button:disabled{opacity:.4;cursor:default}.archive-pagination[hidden],.collection-section[hidden],.collection-description[hidden]{display:none!important}
 @media(max-width:760px){.featured-grid{gap:24px 14px;margin-top:22px;grid-template-columns:1fr}.featured-grid .tile,.featured-grid .tile:first-child,.featured-grid .tile:nth-child(2){grid-column:1/-1}.featured-grid .art,.featured-grid .tile:nth-child(2) .art{aspect-ratio:4/3;padding:18px}.collection-section{margin-top:44px}.collection-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}.collection-image{padding:12px}.archive-link{margin-top:28px}}
 @media(max-width:380px){.collection-grid{grid-template-columns:1fr}}
+
+/* Independent area palettes. The archive and collections inherit the gallery until customized. */
+.curated,.archive{--section-gutter:max(6vw,calc((100vw - 1408px)/2));max-width:none;padding-left:var(--section-gutter);padding-right:var(--section-gutter)}
+.curated{--section-text:var(--gallery-text);color:var(--section-text,var(--ink))}
+.collection-section{--section-text:var(--collections-text,var(--gallery-text));background:var(--collections-bg,var(--gallery-bg,var(--paper)));color:var(--section-text,var(--ink));margin-left:calc(-1 * var(--section-gutter));margin-right:calc(-1 * var(--section-gutter));padding:30px var(--section-gutter) 36px}
+.archive{--section-bg:var(--archive-bg,var(--gallery-bg,var(--paper)));--section-text:var(--archive-text,var(--gallery-text));background:var(--section-bg);color:var(--section-text,var(--ink))}
+.archive.collection-page{--section-bg:var(--local-bg,var(--collection-page-bg,var(--archive-bg,var(--gallery-bg,var(--paper)))));--section-text:var(--local-text,var(--collection-page-text,var(--archive-text,var(--gallery-text))))}
+.extra-page{--section-bg:var(--local-bg,var(--page-bg,var(--paper)));--section-text:var(--local-text,var(--page-text));background:var(--section-bg);color:var(--section-text,var(--ink));max-width:none;padding-inline:max(6vw,calc((100vw - 1000px)/2))}
+.about{--section-text:var(--about-text);color:var(--section-text,var(--green))}
+.contact{--section-text:var(--contact-color);color:var(--section-text,var(--ink))}
+footer{--section-text:var(--footer-text);color:var(--section-text,var(--ink))}
+.curated .arttitle,.archive .arttitle,.extra-page h2,.collection-card .arttitle,.empty{color:var(--section-text,var(--green))}
+.curated .artmeta,.archive .artmeta{color:var(--section-text,#6f6b61)}
+.archive .filter{color:var(--section-text,#66685e)}
+.archive .filter.active{color:var(--section-text,var(--green))}
+.archive .gallery-controls label,.archive .gallery-controls select{color:var(--section-text,var(--ink));border-color:currentColor}
+.archive .gallery-controls select option{color:var(--section-text,var(--ink));background:var(--section-bg)}
+.curated .outline,.archive .outline{color:var(--section-text,var(--green));border-color:currentColor}
+.curated .outline:hover,.archive .outline:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.archive .textlink:hover,.about .textlink:hover,.about h2 i{color:var(--section-text,var(--accent))}
+.contact .solid{background:var(--section-text,var(--green));border-color:var(--section-text,var(--green));color:var(--contact-bg,var(--paper))}
+
+/* Natural proportions: no forced rectangle, padding, added background or cropping. */
+.art.natural,.featured-grid .tile .art.natural,.collection-image.natural{aspect-ratio:auto;padding:0;background:transparent;overflow:visible;display:block;width:100%;height:auto}
+.art.natural img,.collection-image.natural img{width:100%;height:auto;max-width:100%;object-fit:contain;display:block}
+.grid,.featured-grid{align-items:start}
+#detailcontent img{background:transparent!important;display:block;width:auto;height:auto;max-width:100%;max-height:70vh;object-fit:contain;margin:0 auto}
+#detail{padding-top:44px}
+/* Side-scrolling collection shelf, with visible controls on desktop and touch scrolling on mobile. */
+.collection-grid{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;align-items:flex-start;gap:24px;padding:2px 0 14px;scrollbar-width:thin;scrollbar-color:currentColor transparent}
+.collection-card{flex:0 0 calc((100% - 48px)/3);scroll-snap-align:start;scroll-margin-inline:1px}
+.collection-scroll-controls{display:flex;gap:8px}
+.collection-scroll-controls button{width:42px;height:42px;border:1px solid currentColor;background:transparent;color:inherit;font-size:26px;line-height:1}
+.collection-scroll-controls button:disabled{opacity:.35;cursor:default}
+.collection-scroll-controls[hidden]{display:none}
+@media(max-width:760px){.curated,.archive{--section-gutter:5vw}.collection-card{flex-basis:75%}.collection-grid{gap:14px}.collection-section{padding-top:24px;padding-bottom:26px}.collection-scroll-controls button{width:36px;height:36px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.collection-grid{scroll-snap-type:x proximity}}
+.tile .art.natural{background:transparent}
