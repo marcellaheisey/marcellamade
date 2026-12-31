@@ -127,3 +127,28 @@ footer{--section-text:var(--footer-text);color:var(--section-text,var(--ink))}
 @media(prefers-reduced-motion:reduce){.coverflow-stage .collection-card{transition:none}}
 #collectionEmpty[hidden]{display:none!important}
 .coverflow-stage.collection-grid{overflow:clip}
+
+/* Gallery call to action: independent palette and sizing. */
+.hero-gallery-link .outline{
+ display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;max-width:100%;
+ color:var(--gallery-button-text,var(--hero-text,var(--ink)));
+ border-color:var(--gallery-button-border,currentColor);
+ background:var(--gallery-button-bg,transparent);
+ font-size:calc(17px * var(--body-scale,1) * var(--gallery-button-scale,1));
+ padding:calc(11px * var(--gallery-button-scale,1)) calc(23px * var(--gallery-button-scale,1));
+ gap:calc(12px * var(--gallery-button-scale,1));min-height:44px;
+ transition:transform .24s ease,background .24s ease,box-shadow .24s ease;
+}
+.hero-gallery-link .gallery-button-arrow{display:inline-block;transition:transform .28s cubic-bezier(.2,.72,.18,1);white-space:nowrap}
+.hero-gallery-link .outline:hover,.hero-gallery-link .outline:focus-visible{
+ background:color-mix(in srgb,var(--gallery-button-bg,transparent) 90%,currentColor 10%);
+ transform:translateY(-3px);box-shadow:0 5px 0 var(--gallery-button-border,currentColor);
+}
+.hero-gallery-link .outline:hover .gallery-button-arrow,.hero-gallery-link .outline:focus-visible .gallery-button-arrow{transform:translateX(5px)}
+.hero-gallery-link .outline:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.hero-gallery-link .outline:active{transform:translateY(0);box-shadow:none}
+.filters[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){
+ .hero-gallery-link .outline,.hero-gallery-link .gallery-button-arrow{transition:none}
+ .hero-gallery-link .outline:hover,.hero-gallery-link .outline:focus-visible,.hero-gallery-link .outline:hover .gallery-button-arrow,.hero-gallery-link .outline:focus-visible .gallery-button-arrow{transform:none}
+}
