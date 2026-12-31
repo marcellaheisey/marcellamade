@@ -950,71 +950,71 @@ window.MARCELLAMADE_DATA = {
   "collectionSettings": [
     {
       "key": "anatomy sketches",
-      "coverId": "87ff215f-e284-445c-8979-531a9f3fbd50",
       "description": "A focus on proportions, poses, and weight distribution",
+      "coverId": "87ff215f-e284-445c-8979-531a9f3fbd50",
       "background": "",
       "textColor": ""
     },
     {
       "key": "portraits",
-      "coverId": "560ef454-570c-4b0e-9207-e06d88d9d3b6",
       "description": "A collection of portraits that capture the people I painted and the moments in my life they came to represent.",
+      "coverId": "560ef454-570c-4b0e-9207-e06d88d9d3b6",
       "background": "",
       "textColor": ""
     },
     {
       "key": "fabric studies",
-      "coverId": "d373b62f-ba4c-4e69-86c0-789d4f415408",
       "description": "A study of the quiet fluidity of fabric, finding movement, softness, and form in the folds of an otherwise still subject.",
+      "coverId": "d373b62f-ba4c-4e69-86c0-789d4f415408",
       "background": "",
       "textColor": ""
     },
     {
       "key": "aspen",
-      "coverId": "",
       "description": "Places visited December 2026. ",
+      "coverId": "",
       "background": "",
       "textColor": ""
     },
     {
       "key": "the light we live by",
-      "coverId": "197d6b76-c07f-4f4d-9112-ee807eb3809e",
       "description": "An exploration of self-perception and our quiet dependence on screens, casting myself in the blue glow of the technologies that connect us and, in many ways, consumes us.",
-      "background": "",
-      "textColor": ""
-    },
-    {
-      "key": "",
-      "coverId": "fd5d6b5a-52a2-4874-a17d-3aaad5f54fc4",
-      "description": "",
+      "coverId": "197d6b76-c07f-4f4d-9112-ee807eb3809e",
       "background": "",
       "textColor": ""
     },
     {
       "key": "color theory",
-      "coverId": "3d7756be-57ae-4d13-97d6-f16906bed9c5",
       "description": "A series of five-minute figure studies exploring color theory, proportion, and value, prioritizing instinctive brushwork and the essence of the human form over detail.",
+      "coverId": "3d7756be-57ae-4d13-97d6-f16906bed9c5",
       "background": "",
       "textColor": ""
     },
     {
       "key": "italy in watercolor",
-      "coverId": "30a0efb1-8f49-4381-b01e-643a233ba72b",
       "description": "Places visited August 2024. ",
+      "coverId": "30a0efb1-8f49-4381-b01e-643a233ba72b",
       "background": "",
       "textColor": ""
     },
     {
       "key": "dishes",
-      "coverId": "1679340c-760d-4dae-9a6e-c10789507b40",
       "description": "A focus on proportions, value, and the mundane.",
+      "coverId": "1679340c-760d-4dae-9a6e-c10789507b40",
       "background": "",
       "textColor": ""
     },
     {
       "key": "animals",
-      "coverId": "70b933ec-c38f-4c91-9e3e-39e62f7135ee",
       "description": "A collection of dreamlike paintings where animals inhabit human worlds, blurring the line between the familiar and the absurd, guided by the peculiar logic of dreams.",
+      "coverId": "70b933ec-c38f-4c91-9e3e-39e62f7135ee",
+      "background": "",
+      "textColor": ""
+    },
+    {
+      "key": "",
+      "description": "",
+      "coverId": "fd5d6b5a-52a2-4874-a17d-3aaad5f54fc4",
       "background": "",
       "textColor": ""
     }
