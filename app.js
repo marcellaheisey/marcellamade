@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const el=(tag,cls,content)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(content!==undefined)node.textContent=content;return node};
-let data=window.MARCELLAMADE_DATA,filter=null,seriesFilter="",gallerySort="manual",archivePage=1,collectionKey=null,lastRoute="";
+let data=window.MARCELLAMADE_DATA,filter=null,seriesFilter="",gallerySort="manual",archivePage=1,collectionKey=null,lastRoute="",studioArtworkOrder=false,pendingArtworkFocus="";
 const fonts={Georgia:'Georgia, serif','Times New Roman':'"Times New Roman", serif',Palatino:'Palatino, "Palatino Linotype", serif',Garamond:'Garamond, Georgia, serif',Arial:'Arial, sans-serif',Verdana:'Verdana, sans-serif',Trebuchet:'"Trebuchet MS", sans-serif',Courier:'"Courier New", monospace'};
 const defaultFilters=[{id:'Painting',label:'Paintings'},{id:'Mixed media',label:'Mixed media'}];
 function filtersFor(){return Array.isArray(data.filters)?data.filters:defaultFilters}
@@ -134,6 +134,12 @@ function route(){
  const group=isCollection?collectionGroups().find(c=>c.key===key):null;
  const archive=hash==='#archive'||isCollection,changed=hash!==lastRoute,wasSeparate=!$('archive').hidden||!$('extraPage').hidden;
  if(changed){filter=null;seriesFilter='';gallerySort=hash==='#archive'?'year-desc':'manual';archivePage=1;lastRoute=hash}
+ // Studio arranges the underlying gallery order, not the public chronological view.
+ if(hash==='#archive'&&studioArtworkOrder){
+  if(gallerySort!=='manual'||filter!==null||seriesFilter){archivePage=1;filter=null;seriesFilter=''}
+  gallerySort='manual';
+  if(pendingArtworkFocus){const index=data.artworks.findIndex(a=>a.id===pendingArtworkFocus);if(index>=0)archivePage=Math.floor(index/12)+1;pendingArtworkFocus=''}
+ }
  collectionKey=group?group.key:null;if(group){const idx=coverGroups.findIndex(c=>c.key===group.key);if(idx>=0)setCover(idx)}
  const extra=$('extraPage');for(const section of document.querySelectorAll('main > section'))section.hidden=section.id==='archive'?!archive:section.id==='extraPage'?!page:!!page||archive;
  if(archive){
@@ -160,12 +166,15 @@ if(inPreview){
  });
  window.addEventListener('message',event=>{
  if(event.source!==window.parent||(location.origin!=='null'&&event.origin!==location.origin)||event.data?.type!=='marcellamade-preview')return;
- data=event.data.data;apply();
- if(event.data.section){
-  const hash='#'+event.data.section;
-  if(location.hash!==hash)location.hash=hash;
-  else document.getElementById(event.data.section)?.scrollIntoView({block:'start'});
- }
+ data=event.data.data;
+ const previouslyManual=studioArtworkOrder;
+ studioArtworkOrder=event.data.manualArtworkOrder===true;
+ pendingArtworkFocus=studioArtworkOrder&&typeof event.data.focusArtworkId==='string'?event.data.focusArtworkId:'';
+ if(previouslyManual&&!studioArtworkOrder&&location.hash==='#archive'){gallerySort='year-desc';archivePage=1}
+ const target=event.data.section;
+ if(target&&location.hash!=='#'+target)location.hash='#'+target;
+ apply();
+ if(target)document.getElementById(target)?.scrollIntoView({block:'start'});
  window.parent.postMessage({type:'marcellamade-applied',sequence:event.data.sequence},parentOrigin);
 });}
 apply();

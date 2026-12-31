@@ -30,7 +30,7 @@ const defaultMat=index=>({1:'#d9ddd0',2:'#e8d9ce'}[index]||'#e3dfd3');
 function categoryText(a,filters=data.filters){return categoriesFor(a).map(id=>filters.find(f=>f.id===id)?.label).filter(Boolean).join(', ')}
 
 original.aboutImage=typeof original.aboutImage==='string'?original.aboutImage:'';original.aboutImageAlt=typeof original.aboutImageAlt==='string'?original.aboutImageAlt:'';
-let data=copy(original),active='content',db,saveTimer,previewReady=false,editing=null,previewSequence=0,previewTimer,previewSection,initialized=false;
+let data=copy(original),active='content',db,saveTimer,previewReady=false,editing=null,previewSequence=0,previewTimer,previewSection,previewArtworkId="",initialized=false;
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('MarcellamadeStudio',1);r.onupgradeneeded=()=>r.result.createObjectStore('drafts');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
@@ -83,7 +83,7 @@ function preview(section){
  const sequence=++previewSequence;
  $('previewStatus').textContent='Updating…';
  clearTimeout(previewTimer);
- previewFrame.contentWindow.postMessage({type:'marcellamade-preview',data:copy(data),section:previewSection,sequence},previewOrigin);
+ previewFrame.contentWindow.postMessage({type:'marcellamade-preview',data:copy(data),section:previewSection||(active==='artwork'?'archive':undefined),manualArtworkOrder:active==='artwork',focusArtworkId:previewArtworkId,sequence},previewOrigin);
  previewTimer=setTimeout(()=>{if(sequence===previewSequence)$('previewStatus').textContent='Preview not responding — click Refresh';},1600);
 }
 window.addEventListener('message',event=>{
@@ -91,13 +91,13 @@ window.addEventListener('message',event=>{
  if(event.data?.type==='marcellamade-history'){travelHistory(event.data.direction==='redo');return}
  if(event.data?.type==='marcellamade-ready'){previewReady=true;preview();}
  if(event.data?.type==='marcellamade-applied'&&event.data.sequence===previewSequence){
-  clearTimeout(previewTimer);previewSection=undefined;$('previewStatus').textContent='Up to date';
+  clearTimeout(previewTimer);previewSection=undefined;previewArtworkId='';$('previewStatus').textContent='Up to date';
  }
 });
 previewFrame.addEventListener('load',()=>{previewReady=true;preview()});
 $('refreshPreview').onclick=()=>{
  clearTimeout(previewTimer);previewReady=false;$('previewStatus').textContent='Refreshing…';
- const url=new URL('index.html',location.href);url.searchParams.set('preview','1');url.searchParams.set('v','20261231-10');url.searchParams.set('reload',Date.now());previewFrame.src=url.href;
+ const url=new URL('index.html',location.href);url.searchParams.set('preview','1');url.searchParams.set('v','20261231-11');url.searchParams.set('reload',Date.now());previewFrame.src=url.href;
 };
 function fill(){document.querySelectorAll('[data-field]').forEach(n=>n.value=data[n.dataset.field]??'');document.querySelectorAll('[data-theme]').forEach(n=>n.value=data.theme[n.dataset.theme]);refreshColors();refreshTypography();refreshAboutPhoto();renderFilterEditor();renderList('artworks');renderList('pages');renderCuration();preview()}
 document.querySelectorAll('[data-field]').forEach(n=>n.addEventListener('input',()=>{data[n.dataset.field]=n.value;const field=n.dataset.field;update(['bio','aboutTitle','aboutImageAlt'].includes(field)?'about':['contactTitle','contactText','instagram'].includes(field)?'contact':field==='collectionsTitle'?'work':field==='archiveLinkLabel'?'home':field==='archiveTitle'||field==='allFilterLabel'?'archive':'home','field:'+field)}));
@@ -177,7 +177,7 @@ function renderCuration(){
 }
 $('viewArchive').onclick=()=>preview('archive');
 function renderList(key){const list=$(key==='artworks'?'artList':'pageList');list.replaceChildren();const entries=data[key];if(!entries.length){list.append(make('div','empty-list',key==='artworks'?'No artwork yet. Add your first piece.':'No additional pages yet.'));return}entries.forEach((item,index)=>{const row=make('div','listitem');if(item.image){const i=make('img');i.src=item.image;i.alt='';row.append(i)}const info=make('div','info');info.append(make('b',null,item.title));info.append(make('small',null,key==='artworks'?[categoryText(item),item.year,cleanSeries(item.series)].filter(Boolean).join(' · '):'Custom page'));const buttons=make('div','itembuttons');const btn=(label,fn,disabled=false)=>{const b=make('button',null,label);b.type='button';b.disabled=disabled;b.onclick=fn;buttons.append(b)};btn('Edit',()=>showItem(key,index));btn('Up',()=>move(key,index,-1),index===0);btn('Down',()=>move(key,index,1),index===entries.length-1);if(key==='pages')btn('View',()=>preview('page-'+item.id));btn('Remove',()=>{if(!confirm('Remove "'+item.title+'" from your draft?'))return;data[key].splice(index,1);renderList(key);if(key==='artworks'){if(Array.isArray(data.featuredIds))data.featuredIds=data.featuredIds.filter(id=>id!==item.id);renderCuration()}update(key==='artworks'?'archive':'home')});info.append(buttons);row.append(info);list.append(row)})}
-function move(key,index,delta){const arr=data[key],to=index+delta;[arr[index],arr[to]]=[arr[to],arr[index]];renderList(key);if(key==='artworks')renderCuration();update(key==='artworks'?'archive':undefined)}
+function move(key,index,delta){const arr=data[key],to=index+delta;if(to<0||to>=arr.length||!arr[index])return;const moved=arr[index];[arr[index],arr[to]]=[arr[to],arr[index]];renderList(key);if(key==='artworks'){previewArtworkId=moved.id;renderCuration()}update(key==='artworks'?'archive':undefined)}
 function field(id,label,type,value,options){const l=make('label',null,label),input=make(type==='textarea'?'textarea':type==='select'?'select':'input');input.id=id;if(type==='select')options.forEach(v=>{const o=make('option',null,v);o.value=v;input.append(o)});else if(type==='textarea')input.rows=5;else input.type=type; if(type!=='file')input.value=value||'';l.append(input);$('itemFields').append(l);if(type==='textarea')installBold(input);return input}
 function artworkMatFields(old,index,photoInput){
  const defaultColor=defaultMat(index??data.artworks.length);
