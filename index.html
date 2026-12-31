@@ -1,21 +1,22 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Marcellamade — the artwork of Marcella Heisey. Paintings and mixed media."><title>Marcellamade | Marcella Heisey</title><link rel="stylesheet" href="style.css?v=20261230-8"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Marcellamade — the artwork of Marcella Heisey. Paintings and mixed media."><title>Marcellamade | Marcella Heisey</title><link rel="stylesheet" href="style.css?v=20261231-9"></head>
 <body>
-<header class="top" id="top"><a class="brand" href="#home">marcellamade<span>.</span></a><nav id="nav" aria-label="Main navigation"><a href="#work">Work</a><a href="#archive">Archive</a><a href="#about">About</a><a href="#contact">Contact</a></nav><a class="social" href="https://www.instagram.com/marcellamade_/" target="_blank" rel="noopener noreferrer">Instagram <span>↗</span></a></header>
+<header class="top" id="top"><a class="brand" href="#home">marcellamade<span>.</span></a><nav id="nav" aria-label="Main navigation"><a href="#work">Collections</a><a href="#archive">Gallery</a><a href="#about">About</a><a href="#contact">Contact</a></nav><a class="social" href="https://www.instagram.com/marcellamade_/" target="_blank" rel="noopener noreferrer">Instagram <span>↗</span></a></header>
 <main id="home">
 <section class="intro">
 <div class="intro-top"><span id="artistName">Marcella Heisey</span><span id="subtitle">Paintings &amp; mixed media</span></div>
 <h1 id="heroTitle">marcella<span>made.</span></h1>
-<div class="intro-bottom"><p id="introText">Art by Marcella Heisey.<br>Paint, places, and the things we carry.</p><a class="down" href="#work">Explore the work <span>↓</span></a></div>
+<div class="intro-bottom"><p id="introText">Art by Marcella Heisey.<br>Paint, places, and the things we carry.</p></div><div class="archive-link hero-gallery-link"><a class="outline" href="#archive" id="archiveLink">Explore the full gallery <span aria-hidden="true">→</span></a></div>
 </section>
 <section class="gallery curated" id="work">
-<div class="sectionhead"><h2 id="galleryTitle">Selected work</h2></div>
-<div id="featuredGrid" class="featured-grid"></div>
-<div id="collections" class="collection-section" hidden><div class="sectionhead"><h2 id="collectionsTitle">Explore collections</h2><div class="collection-scroll-controls" id="collectionScrollControls" hidden><button type="button" id="collectionsPrev" aria-label="Previous collections">‹</button><button type="button" id="collectionsNext" aria-label="Next collections">›</button></div></div><div id="collectionGrid" class="collection-grid" role="region" aria-label="Browse collections" tabindex="0"></div></div>
-<div class="archive-link"><a class="outline" href="#archive" id="archiveLink">View full artwork archive</a></div>
+<div id="collections" class="collection-section" role="region" aria-roledescription="carousel" aria-label="Art collections"><div class="sectionhead"><h2 id="collectionsTitle">Explore collections</h2></div><div class="coverflow-wrap">
+<div class="collection-grid coverflow-stage" id="collectionGrid" aria-label="Browse collections" tabindex="0"></div>
+<div class="collection-scroll-controls" id="collectionScrollControls" hidden><button type="button" id="collectionsPrev" aria-label="Previous collection">‹</button><button type="button" id="collectionsNext" aria-label="Next collection">›</button></div>
+</div>
+<div id="collectionCaption" class="collection-caption" aria-live="polite"><a class="collection-caption-title" id="collectionCaptionLink" href="#collections"></a><p class="artmeta" id="collectionCaptionMeta"></p></div><div id="collectionDots" class="collection-dots" role="group" aria-label="Choose a collection"></div><p id="collectionEmpty" class="empty" hidden>New collections coming soon.</p></div>
 </section>
 <section class="gallery archive" id="archive" hidden>
-<div class="archive-back"><a class="textlink" id="archiveBack" href="#work">Back to selected work</a></div>
+<div class="archive-back"><a class="textlink" id="archiveBack" href="#work">Back to home</a></div>
 <div class="sectionhead"><h2 id="archiveTitle">Artwork archive</h2><div class="gallery-controls"><label id="seriesControl" hidden>Series<select id="seriesFilter"><option value="">All series</option></select></label><label>Sort by<select id="gallerySort"><option value="manual">Gallery order</option><option value="series">Series (A–Z)</option><option value="year-desc">Year (newest first)</option><option value="year-asc">Year (oldest first)</option><option value="title-asc">Title (A–Z)</option><option value="title-desc">Title (Z–A)</option></select></label></div></div>
 <p id="collectionDescription" class="collection-description" hidden></p><div class="filters" role="group" aria-label="Filter artwork"><button class="filter active" data-filter="All" aria-pressed="true">All</button><button class="filter" data-filter="Painting" aria-pressed="false">Paintings</button><button class="filter" data-filter="Mixed media" aria-pressed="false">Mixed media</button></div>
 <div id="grid" class="grid"></div>
@@ -27,4 +28,4 @@
 <section id="extraPage" class="extra-page" hidden></section></main>
 <footer><a class="brand" href="#home">marcellamade<span>.</span></a><span id="copyright">© Marcella Heisey</span><a href="#home">Back to top ↑</a></footer>
 <dialog id="detail"><button type="button" class="close detailclose" data-close="detail" aria-label="Close">×</button><div id="detailcontent"></div></dialog>
-<script src="site-data.js"></script><script src="app.js?v=20261230-8"></script></body></html>
+<script src="site-data.js"></script><script src="app.js?v=20261231-9"></script></body></html>

@@ -93,3 +93,37 @@ footer{--section-text:var(--footer-text);color:var(--section-text,var(--ink))}
 @media(max-width:760px){.curated,.archive{--section-gutter:5vw}.collection-card{flex-basis:75%}.collection-grid{gap:14px}.collection-section{padding-top:24px;padding-bottom:26px}.collection-scroll-controls button{width:36px;height:36px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.collection-grid{scroll-snap-type:x proximity}}
 .tile .art.natural{background:transparent}
+
+/* Compact portfolio landing page, with a single collection coverflow instead of featured pieces. */
+.intro{max-width:none;padding:clamp(28px,4vw,54px) max(6vw,calc((100vw - 1408px)/2)) 30px}
+.intro h1{margin:clamp(18px,3vw,34px) 0 24px;font-size:min(calc(clamp(3rem,10.2vw,11.5rem) * var(--hero-scale,1)),19vw)}
+.intro-bottom{display:block;padding-top:18px}
+.hero-gallery-link{margin:26px 0 0;text-align:center;color:var(--hero-text,var(--ink))}
+.hero-gallery-link .outline{border-color:currentColor;color:inherit;font-size:calc(17px * var(--body-scale,1));padding:11px 23px;gap:10px}
+.hero-gallery-link .outline:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.curated{padding:0;background:var(--collections-bg,var(--gallery-bg,var(--paper)))}
+.curated .collection-section{margin:0;padding:30px var(--section-gutter) 36px;border-top:var(--divider-width,1px) solid var(--line);border-bottom:var(--divider-width,1px) solid var(--line)}
+.coverflow-wrap{position:relative}
+.coverflow-stage.collection-grid{--cover-width:min(44%,480px);--cover-height:clamp(190px,28vw,365px);position:relative;display:block;width:100%;height:calc(var(--cover-height) + 26px);margin:16px 0 0;padding:0;overflow:hidden;isolation:isolate;perspective:1200px;touch-action:pan-y;scroll-snap-type:none;user-select:none}
+.coverflow-stage .collection-card{position:absolute;left:50%;top:50%;width:var(--cover-width);height:var(--cover-height);display:block;z-index:var(--depth);opacity:var(--cover-opacity);transform:translate(-50%,-50%) translateX(var(--shift)) scale(var(--cover-scale)) rotateY(var(--tilt));transition:transform .48s cubic-bezier(.2,.72,.18,1),opacity .4s ease;will-change:transform;cursor:pointer;outline-offset:0}
+.coverflow-stage .collection-card.is-outside{visibility:hidden;opacity:0;pointer-events:none}
+.coverflow-stage .collection-image{width:100%;height:100%;aspect-ratio:auto;display:flex;align-items:center;justify-content:center;padding:clamp(9px,1.9vw,23px);overflow:hidden;box-shadow:0 14px 23px #25201c24;transition:box-shadow .3s}
+.coverflow-stage .collection-image.natural{padding:0;box-shadow:none}
+.coverflow-stage .collection-image img{width:100%;height:100%;object-fit:contain}
+.coverflow-stage .collection-card.is-current .collection-image{box-shadow:0 14px 24px #25201c30}
+.coverflow-stage .collection-card.is-current .collection-image.natural{box-shadow:none}
+.coverflow-wrap .collection-scroll-controls{position:absolute;z-index:10;top:50%;left:0;right:0;transform:translateY(-50%);display:flex;justify-content:space-between;pointer-events:none}
+.coverflow-wrap .collection-scroll-controls[hidden],.coverflow-stage[hidden],.collection-caption[hidden],.collection-dots[hidden]{display:none!important}
+.coverflow-wrap .collection-scroll-controls button{pointer-events:auto;background:var(--collections-bg,var(--gallery-bg,var(--paper)));border:1px solid currentColor;border-radius:50%;width:42px;height:42px;line-height:1;font-size:28px;display:grid;place-items:center}
+.collection-caption{text-align:center;margin:8px auto 0;max-width:90%;min-height:60px}
+.collection-caption-title{font-family:var(--heading);font-size:calc(clamp(1.35rem,2.5vw,2.1rem) * var(--art-scale,1));font-weight:var(--heading-weight,400);line-height:1.2;color:var(--section-text,var(--green));text-decoration:none}
+.collection-caption-title:hover{text-decoration:underline;text-underline-offset:4px}
+.collection-caption .artmeta{margin:5px 0;color:var(--section-text,var(--ink))}
+.collection-dots{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;margin:4px 0 0}
+.collection-dot{width:24px;height:27px;padding:0;background:none;border:0;display:grid;place-items:center;color:var(--section-text,var(--ink))}
+.collection-dot:after{content:"";display:block;width:8px;height:8px;border-radius:50%;border:1px solid currentColor;opacity:.62}
+.collection-dot[aria-pressed=true]:after{width:17px;border-radius:5px;background:currentColor;opacity:1}
+@media(max-width:760px){.intro{padding:26px 5% 26px}.intro h1{font-size:calc(13.2vw * var(--hero-scale,1));margin:25px 0 22px}.hero-gallery-link{margin-top:22px}.curated .collection-section{padding:24px 5vw 24px}.coverflow-stage.collection-grid{--cover-width:63%;--cover-height:clamp(172px,49vw,270px);margin-top:12px}.coverflow-stage .collection-card{transform:translate(-50%,-50%) translateX(calc(var(--shift) * .84)) scale(var(--cover-scale)) rotateY(var(--tilt))}.coverflow-wrap .collection-scroll-controls button{width:34px;height:34px;font-size:23px}.collection-caption{min-height:52px}.collection-caption-title{font-size:calc(1.35rem * var(--art-scale,1))}}
+@media(prefers-reduced-motion:reduce){.coverflow-stage .collection-card{transition:none}}
+#collectionEmpty[hidden]{display:none!important}
+.coverflow-stage.collection-grid{overflow:clip}
