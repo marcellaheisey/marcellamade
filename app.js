@@ -133,7 +133,7 @@ function route(){
  let key=null;if(isCollection){try{key=decodeURIComponent(hash.slice(12))}catch{key=null}}
  const group=isCollection?collectionGroups().find(c=>c.key===key):null;
  const archive=hash==='#archive'||isCollection,changed=hash!==lastRoute,wasSeparate=!$('archive').hidden||!$('extraPage').hidden;
- if(changed){filter=null;seriesFilter='';gallerySort=hash==='#archive'?'year-desc':'manual';archivePage=1;lastRoute=hash}
+ if(changed){filter=null;seriesFilter='';gallerySort='manual';archivePage=1;lastRoute=hash}
  // Studio arranges the underlying gallery order, not the public chronological view.
  if(hash==='#archive'&&studioArtworkOrder){
   if(gallerySort!=='manual'||filter!==null||seriesFilter){archivePage=1;filter=null;seriesFilter=''}
@@ -170,7 +170,7 @@ if(inPreview){
  const previouslyManual=studioArtworkOrder;
  studioArtworkOrder=event.data.manualArtworkOrder===true;
  pendingArtworkFocus=studioArtworkOrder&&typeof event.data.focusArtworkId==='string'?event.data.focusArtworkId:'';
- if(previouslyManual&&!studioArtworkOrder&&location.hash==='#archive'){gallerySort='year-desc';archivePage=1}
+ if(previouslyManual&&!studioArtworkOrder&&location.hash==='#archive'){gallerySort='manual';archivePage=1}
  const target=event.data.section;
  if(target&&location.hash!=='#'+target)location.hash='#'+target;
  apply();
@@ -178,4 +178,6 @@ if(inPreview){
  window.parent.postMessage({type:'marcellamade-applied',sequence:event.data.sequence},parentOrigin);
 });}
 apply();
+// The customized palette, typography, text and current route are ready for the first paint.
+document.documentElement.dataset.siteState='ready';
 if(inPreview)window.parent.postMessage({type:'marcellamade-ready'},parentOrigin);

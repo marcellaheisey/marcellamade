@@ -1,6 +1,28 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Marcellamade — the artwork of Marcella Heisey. Paintings and mixed media."><title>Marcellamade | Marcella Heisey</title><link rel="stylesheet" href="style.css?v=20261231-11"></head>
+<html lang="en" data-site-state="loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Marcellamade — the artwork of Marcella Heisey. Paintings and mixed media."><title>Marcellamade | Marcella Heisey</title><!-- Prevent the uncustomized HTML from painting while the artwork data loads. -->
+<style>
+ html[data-site-state="loading"],html[data-site-state="error"]{background:#f5f4ef!important}
+ html[data-site-state="loading"] body,html[data-site-state="error"] body{visibility:hidden;background:#f5f4ef!important}
+ #siteLoader{display:none}
+ html[data-site-state="loading"] #siteLoader,html[data-site-state="error"] #siteLoader{
+  visibility:visible;display:grid;place-content:center;justify-items:center;gap:12px;position:fixed;inset:0;z-index:2147483647;
+  background:#f5f4ef;color:#393b34;text-align:center;padding:24px;font:16px/1.4 system-ui,sans-serif
+ }
+ #siteLoader p{margin:0}
+ #siteLoader a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+ html[data-site-state="loading"] #siteLoadError,html[data-site-state="error"] #siteLoadMessage{display:none}
+ #siteLoadMessage{animation:siteLoaderAppear .2s .3s both}
+ @keyframes siteLoaderAppear{from{opacity:0}to{opacity:1}}
+ @media(prefers-reduced-motion:reduce){#siteLoadMessage{animation:none}}
+</style>
+<noscript><style>#siteLoader{display:none!important}#siteNoScript{visibility:visible;position:fixed;inset:0;display:grid;place-content:center;background:#f5f4ef;color:#393b34;text-align:center;padding:24px;font:16px system-ui,sans-serif}</style></noscript>
+<link rel="stylesheet" href="style.css?v=20261231-11"></head>
 <body>
+<div id="siteLoader" role="status" aria-live="polite">
+ <p id="siteLoadMessage">Loading artwork…</p>
+ <div id="siteLoadError"><p>The gallery couldn't load. Please try refreshing.</p><a href="" onclick="location.reload();return false">Try again</a></div>
+</div>
+<noscript><div id="siteNoScript">Please enable JavaScript to view this artwork portfolio.</div></noscript>
 <header class="top" id="top"><a class="brand" href="#home">marcellamade<span>.</span></a><nav id="nav" aria-label="Main navigation"><a href="#work">Collections</a><a href="#archive">Gallery</a><a href="#about">About</a><a href="#contact">Contact</a></nav><a class="social" href="https://www.instagram.com/marcellamade_/" target="_blank" rel="noopener noreferrer">Instagram <span>↗</span></a></header>
 <main id="home">
 <section class="intro">
@@ -28,4 +50,6 @@
 <section id="extraPage" class="extra-page" hidden></section></main>
 <footer><a class="brand" href="#home">marcellamade<span>.</span></a><span id="copyright">© Marcella Heisey</span><a href="#home">Back to top ↑</a></footer>
 <dialog id="detail"><button type="button" class="close detailclose" data-close="detail" aria-label="Close">×</button><div id="detailcontent"></div></dialog>
-<script src="site-data.js"></script><script src="app.js?v=20261231-11"></script></body></html>
+<script src="site-data.js"></script><script src="app.js?v=20261231-13"></script>
+<script>if(document.documentElement.dataset.siteState!=='ready'){document.documentElement.dataset.siteState='error'}</script>
+</body></html>
